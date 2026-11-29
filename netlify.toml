@@ -1,0 +1,33 @@
+[build]
+command = "npm run build:client"
+functions = "netlify/functions"
+publish = "dist/spa"
+
+
+[functions]
+external_node_modules = ["express"]
+node_bundler = "esbuild"
+[[redirects]]
+force = true
+from = "/api/*"
+status = 200
+to = "/.netlify/functions/api/:splat"
+
+# Single-page app: every other address (/auth/callback, /login, /admin, ...)
+# loads index.html so React Router can show the right page.
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+
+# Security headers for every page.
+[[headers]]
+for = "/*"
+[headers.values]
+X-Frame-Options = "DENY"
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "strict-origin-when-cross-origin"
+Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+Content-Security-Policy = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+Cross-Origin-Opener-Policy = "same-origin-allow-popups"
